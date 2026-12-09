@@ -8,9 +8,9 @@ export type PostMeta = {
 export const posts: PostMeta[] = [
   {
     slug: "skills-over-mcp",
-    title: "Skills over MCP: team guide",
+    title: "Synapse MCP and skills: team guide",
     date: "2026-12-10",
-    description: "Set up, use and change the team's agent skills, served by Synapse.",
+    description: "Connect to Synapse's MCP, the versions you need, the board tools, and the team's agent skills.",
   },
   {
     slug: "retell-voice-agents",

@@ -1,14 +1,15 @@
-# Skills over MCP: team guide
+# Synapse MCP and skills: team guide
 
-Synapse now gives every connected agent the team's **skills**: reviewed instructions for reviewing code, planning big work, debugging, writing design docs and more. You type `/synapse:<skill>` in Claude Code, and everyone always runs the same, latest version. Nobody installs or pulls anything.
+Synapse is an **MCP server**: your AI agent can read and update the board for you, and it gives every connected agent the team's **skills**, reviewed instructions for reviewing code, planning big work, debugging, writing design docs and more. You type `/synapse:<skill>` in Claude Code, and everyone always runs the same, latest version. Nobody installs or pulls anything.
 
 | | |
 |---|---|
-| **Where skills live** | `skills/` in the [AxonBuild/synapse](https://github.com/AxonBuild/synapse) repo |
-| **How you run one** | `/synapse:<skill>` in Claude Code, e.g. `/synapse:pr-code-reviewer` |
+| **MCP address** | `https://synapse.abruntime.com/api/mcp` |
+| **Sign-in** | Your own agent token, from Synapse → avatar menu → **Agent tokens** |
+| **Board tools** | Cards, comments, files and notifications, in Claude Code, Codex or any MCP client |
+| **Skills** | `/synapse:<skill>` in Claude Code **2.1.331 or later**, e.g. `/synapse:pr-code-reviewer` |
 | **Branches** | `development` (13 skills) and `planning` (7 skills) |
-| **How they update** | A change merged to Synapse's `main` reaches everyone on their next session |
-| **Works in** | Claude Code 2.1.331 or later: terminal, JetBrains and Desktop |
+| **Where skills live** | `skills/` in the [AxonBuild/synapse](https://github.com/AxonBuild/synapse) repo. A change merged to `main` reaches everyone on their next session. |
 
 ```mermaid
 flowchart LR
@@ -25,23 +26,80 @@ flowchart LR
     style team fill:#eef8ee,stroke:#3b7a3b,color:#1a1a1a
 ```
 
-## 1. Set up
+## 1. Versions you need
 
-1. **Update Claude Code.** Run `claude update`, then check that `claude --version` shows 2.1.331 or later.
-2. **Connect Synapse**, if you haven't already. In Synapse, open the avatar menu → **Agent tokens**, create a token, and paste the Claude Code command it shows into your terminal.
-3. **Check it works.** Start Claude Code and type `/synapse:`. The skills appear in the list. From 2.1.332, `/mcp` → `synapse` → **View skills** lists them too.
+| To use | You need |
+|---|---|
+| The board tools: cards, comments, files, notifications | Claude Code, Codex, or any MCP client that supports streamable HTTP |
+| Skills (`/synapse:<skill>`) | Claude Code **2.1.331 or later**, in the terminal, JetBrains or Desktop |
+| **View skills** under `/mcp` | Claude Code 2.1.332 or later |
+| A model that can load skills | Fable, Claude Opus 4.8, Sonnet 5, Haiku 5.5 or later |
 
-<details>
-<summary>Requirements, if the skills don't appear</summary>
+Check your version with `claude --version`, and update with `claude update`.
 
-- **Login:** `/login` with a Pro, Max or Ultra plan has MCP skills on by default. On a Team or Enterprise plan they are off until an Owner allows them for servers added with `claude mcp add`, through the managed setting `disableDirectMcpSkills: false`. API-key and Console logins are still being rolled out.
-- **Model:** Fable, Claude Opus 4.8, Sonnet 5, Haiku 5.5 or later.
-- **Connection:** directly to Anthropic. Skills don't load through a custom `ANTHROPIC_BASE_URL`, `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN` or a cloud provider.
-- **Not available** in `claude -p`, the Agent SDK, cloud sessions or GitHub Actions. VS Code support is rolling out.
+Skills also need:
 
-</details>
+- **A supported login.** `/login` with a Pro, Max or Ultra plan has MCP skills on by default. On a Team or Enterprise plan they stay off until an Owner allows them for servers added with `claude mcp add`, through the managed setting `disableDirectMcpSkills: false`. API-key and Console logins are still being rolled out.
+- **A direct connection to Anthropic.** Skills don't load through a custom `ANTHROPIC_BASE_URL`, `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN` or a cloud provider.
+- **An interactive session.** Skills aren't available in `claude -p`, the Agent SDK, cloud sessions or GitHub Actions. VS Code support is rolling out.
 
-## 2. Use a skill
+## 2. Connect Synapse
+
+1. **Create your agent token.** Open [Synapse](https://synapse.abruntime.com), then the avatar menu → **Agent tokens** → create one. It is shown once, and the page shows setup commands with the token already filled in.
+2. **Run the command for your client.**
+
+**Claude Code** (once; every folder can then use Synapse):
+
+```sh
+claude mcp add --transport http --scope user synapse https://synapse.abruntime.com/api/mcp \
+  --header "Authorization: Bearer <your agent token>"
+```
+
+**Codex** (Codex can't store a header, so the token goes in the address; keep the command to yourself, and keep the quotes, or zsh rejects the `?`):
+
+```sh
+codex mcp add synapse --url "https://synapse.abruntime.com/api/mcp?token=<your agent token>"
+```
+
+**Any other MCP client:** add a streamable HTTP server with the address `https://synapse.abruntime.com/api/mcp` and the header `Authorization: Bearer <your agent token>`. A web client that only takes a URL can use the `?token=` address. Treat that URL as a password and add it only for yourself: a connector your whole organisation shares would make everyone act as you.
+
+3. **Check it.** In Claude Code, `/mcp` should list `synapse` as connected. Then ask *"List my Synapse projects."* Skills work only in Claude Code; the board tools work in every client above.
+
+**Your token is you.** Everything the agent does uses your permissions, sees only your projects, and shows on the board as **Agent (your name)**. A token can't open admin pages, change your password or manage tokens. Never commit it or share it. If it leaks or you lose it, regenerate or revoke it under **Agent tokens**, then run `claude mcp remove synapse` and add it again with the new token.
+
+## 3. Work on the board
+
+Ask in plain words. The agent picks the tools.
+
+- *"What's assigned to me in ReSimpli that's In Progress?"*
+- *"Create a card in ReSimpli for the sending-hours bug and assign it to me."*
+- *"Comment on the sending-hours card: deployed to stage, waiting on QA."*
+- *"Attach this screenshot to that card."*
+- *"Any new notifications?"*
+
+| Tool | What it does |
+|---|---|
+| `list_projects` | The projects you can see |
+| `get_project_context` | A project's description, notes and the people who can be assigned |
+| `list_people` | People and their `@handles` |
+| `get_options` | Valid statuses, priorities, labels, and today's date |
+| `search_tasks` | Find cards by text, project, status, assignee, priority, label, or "mine" |
+| `get_task` | One card in full, with its comments |
+| `create_tasks` | Create cards, only after you approve a preview |
+| `update_task` | Change a card's fields |
+| `add_comment` | Post an update; `@handles` notify people |
+| `create_upload_link` | A one-time link that attaches a file straight from disk (up to 25 MB, valid 10 minutes) |
+| `upload_attachment` | Attach a small file sent inline (up to 20 MB) |
+| `my_notifications` | Your recent notifications |
+
+The agent follows the board's rules:
+
+- **New cards wait for you.** It shows a preview of every card and asks *"Create this card?"* before creating anything. New cards default to **P1** and **Up Next**.
+- **Updates go in comments.** A card's description says what the issue is; progress, findings and decisions go in comments.
+- **It writes only what you asked.** No added detail or unrequested suggestions on cards.
+- **It never overwrites a teammate.** It reads a card before editing, and if someone saved it since, the edit is refused and the agent re-reads it.
+
+## 4. Use a skill
 
 - **Type it.** `/synapse:<skill>`, with anything the skill needs after the name: `/synapse:pr-code-reviewer 482`. A skill you type runs without an approval prompt.
 - **Or let Claude reach for it.** Skills marked *You or Claude* below can also be loaded by Claude when the task fits. In manual or accept-edits mode Claude Code asks first, and **Allow this version** remembers your answer until the skill changes. In auto mode Claude Code decides by itself.
@@ -49,7 +107,7 @@ flowchart LR
 
 Some skills call others, for example `wayfinder` calls `grilling`, `research` and `prototype`. They do this by their `synapse:` names, so nothing extra is needed.
 
-## 3. The skills
+## 5. The skills
 
 *You* means you start it by typing it. *You or Claude* means Claude can also start it when the task fits.
 
@@ -83,7 +141,7 @@ Some skills call others, for example `wayfinder` calls `grilling`, `research` an
 | `handoff` | You | Write a handoff document so a fresh agent can continue the work. |
 | `wait-what` | You | Ask for the last answer again, in plain words. |
 
-## 4. Skills across a task
+## 6. Skills across a task
 
 The skills follow the [Team SOPs](/p/team-sops-current), from card to human review.
 
@@ -111,7 +169,7 @@ flowchart LR
 | Ask AI to review the full diff | `pr-code-reviewer` |
 | Attach a summary and test checklist | `pr`, plus the testing notes from `pr-code-reviewer` |
 
-## 5. Conventions the skills rely on
+## 7. Conventions the skills rely on
 
 ### Code navigation
 
@@ -154,7 +212,7 @@ Synapse still asks you to approve new cards. When a map is first drawn up, you a
 
 `tech-doc-reviewer` writes `<doc-name>-review.md` in a fixed layout, so approvers always know where to look. It never installs anything; if you need a PDF, convert the Markdown with a tool you already have.
 
-## 6. Change or add a skill
+## 8. Change or add a skill
 
 Skills are files in the Synapse repo, reviewed like code. A skill steers every teammate's agent, so read each change as carefully as a code change.
 
@@ -178,12 +236,15 @@ disable-model-invocation: true
 
 A broken skill, such as one with bad frontmatter or a name that doesn't match its folder, is skipped and logged. The other skills and the board keep working.
 
-## 7. Troubleshooting
+## 9. Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | `/synapse:` shows no skills | Check the version, model, login and plan setting in section 1. Then run `/mcp` and reconnect `synapse`. |
-| Synapse won't connect (401) | Your agent token was revoked or regenerated. Create a new one under **Agent tokens** and paste the command again. |
+| Synapse won't connect (401) | Your agent token was revoked or regenerated. Create a new one under **Agent tokens**, run `claude mcp remove synapse`, and add it again. |
+| `zsh: no matches found` when adding Synapse to Codex | Keep the address in quotes, as in section 2. |
+| The agent didn't create the card | It is waiting for you to approve its preview. |
+| An edit was refused | Someone changed the card first. The agent re-reads it and tries again on the current version. |
 | A skill asks for approval again | Expected after the skill changes in manual or accept-edits mode. Add an `allow` rule such as `Skill(synapse:pr-code-reviewer)` to stop it. |
 | "CodeGraph not initialized" | Run `codegraph init --local-only` in the repo root. |
 | The review can't find the card | Put the card id in the branch, a commit or the PR description, or tell the agent which card it is. |
