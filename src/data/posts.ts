@@ -7,6 +7,12 @@ export type PostMeta = {
 
 export const posts: PostMeta[] = [
   {
+    slug: "skills-over-mcp",
+    title: "Skills over MCP: team guide",
+    date: "2026-12-10",
+    description: "Set up, use and change the team's agent skills, served by Synapse.",
+  },
+  {
     slug: "retell-voice-agents",
     title: "Retell voice agents: practical engineering guide",
     date: "2026-11-02",
