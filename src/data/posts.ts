@@ -8,9 +8,15 @@ export type PostMeta = {
 export const posts: PostMeta[] = [
   {
     slug: "skills-over-mcp",
-    title: "Synapse MCP and skills: team guide",
+    title: "Synapse MCP and skills: technical guide",
     date: "2026-12-10",
-    description: "Connect to Synapse's MCP, the versions you need, the board tools, and the team's agent skills.",
+    description: "How Synapse's MCP and skills work, the versions you need, setup, and maintaining skills.",
+  },
+  {
+    slug: "which-skill-when",
+    title: "Which skill to use, and when",
+    date: "2026-12-10",
+    description: "A short guide to picking the right agent skill for the job.",
   },
   {
     slug: "retell-voice-agents",
