@@ -8,6 +8,13 @@
 - Before logging off, update the Synapse cards. Updates for the day go into comments.
 - Surface blockers early. Do not let silence imply that work is on track.
 
+## Sub-projects and deadlines
+
+- We plan by sub-projects. If a project has them, every card goes in the sub-project it belongs to.
+- Every card has a deadline. Set the due date when you create the card.
+- We stick to our deadlines.
+- Agendas live in Synapse. The **Today** section at the top of the board is your agenda: cards overdue or due in the next two days, everything you have In Progress, and the next cards due. Admins see everyone's side by side.
+
 ## Working agreement
 
 - Read the ticket and repository instructions before changing code.
